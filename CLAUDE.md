@@ -102,6 +102,8 @@ A luz é gravada no Blender (Cycles) e o site só mostra as texturas assadas. Re
 - **Comandos:** na pasta, `vercel` gera uma prévia e `vercel --prod` publica. O site é estático, sem build (framework "Other").
 - **Plano:** o Hobby não permite uso comercial; o site do cliente deve ir para o plano Pro ou para a conta do cliente.
 - **Tráfego:** cada visita baixa de 48 a 64 MB.
+- **GitHub:** o `.gitignore` deixa fora o que é gerado, baixado, local ou do cliente (cerca de 310 MB sobem).
+- **README:** o `README.md` documenta o projeto para pessoas: como rodar, o pipeline, a Vercel, o GitHub e como recuperar o que fica fora do Git. Atualize-o junto com este arquivo.
 
 ## Armadilhas
 
