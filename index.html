@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobrado de 276 m² com 3 suítes e piscina — Conheça por dentro em 3D</title>
+<meta name="description" content="Sobrado de 276 m² com três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela garagem e percorra a casa inteira em 3D antes de decidir.">
+<meta name="theme-color" content="#2a2018">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="img/3d/capa.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="img/3d/capa-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.184.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.184.0/examples/jsm/",
+    "three/examples/jsm/": "https://unpkg.com/three@0.184.0/examples/jsm/",
+    "n8ao": "https://unpkg.com/n8ao@2.1.2/dist/N8AO.js",
+    "postprocessing": "https://unpkg.com/postprocessing@6.39.6/build/index.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="cena" aria-hidden="true"></canvas>
+<div class="capa" id="capa" aria-hidden="true"></div>
+<img class="foto-parada" id="foto-parada" alt="" aria-hidden="true">
+<div class="fade" id="fade" aria-hidden="true"></div>
+
+<header class="topo" id="topo">
+  <a class="marca" href="#inicio" aria-label="Início"><span class="marca-sinal"></span>Sobrado Ipê</a>
+  <nav>
+    <a href="#percurso">Percurso</a>
+    <a href="#plantas">Plantas</a>
+    <a href="#ficha">Ficha</a>
+    <a href="#galeria">Fotos</a>
+  </nav>
+  <a class="btn btn-zap" href="#contato" data-zap>Falar no WhatsApp</a>
+</header>
+
+<!-- 1. Abertura: a casa gira sozinha, o visitante pode arrastar -->
+<section class="hero" id="inicio">
+  <div class="hero-texto">
+    <p class="kicker">Sobrado · lançamento</p>
+    <h1>Do jardim à suíte,<br>sem sair do sofá.</h1>
+    <p class="lead">276 m² em dois pavimentos, três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela garagem e percorra a casa inteira em 3D.</p>
+    <div class="hero-acoes">
+      <a class="btn btn-primario" href="#percurso">Fazer o percurso</a>
+      <a class="btn btn-fantasma" href="#contato" data-zap>Valores sob consulta</a>
+    </div>
+    <ul class="numeros" aria-label="Resumo">
+      <li><strong>276</strong><span>m² construídos</span></li>
+      <li><strong>3</strong><span>suítes</span></li>
+      <li><strong>490</strong><span>m² de terreno</span></li>
+      <li><strong>2</strong><span>vagas cobertas</span></li>
+    </ul>
+  </div>
+  <p class="dica" id="dica"><span class="dica-icone" aria-hidden="true"></span>Arraste para girar a casa</p>
+  <div class="carregando" id="carregando" role="status"><span class="barra"><i id="barra"></i></span><span id="carregando-txt">Carregando o 3D</span></div>
+</section>
+
+<!-- 2. Percurso: a câmera entra pela garagem e sobe até as suítes -->
+<section class="percurso" id="percurso" aria-label="Percurso pela casa">
+  <div class="marcos" id="marcos"></div>
+</section>
+
+<aside class="cartao" id="cartao" aria-live="polite">
+  <div class="cartao-topo">
+    <span class="cartao-passo" id="c-passo">01 / 13</span>
+    <span class="cartao-area" id="c-area"></span>
+    <button type="button" class="cartao-ocultar" id="c-ocultar" aria-expanded="true" aria-label="Ocultar legenda">Ocultar</button>
+  </div>
+  <h2 id="c-titulo"></h2>
+  <p id="c-texto"></p>
+  <div class="cartao-fotos" id="c-fotos"></div>
+  <div class="cartao-nav">
+    <button type="button" id="ant" aria-label="Parada anterior">←</button>
+    <div class="pontos" id="pontos"></div>
+    <button type="button" id="prox" aria-label="Próxima parada">→</button>
+  </div>
+  <p class="cartao-dica" id="c-dica">Arraste na cena para olhar ao redor</p>
+</aside>
+
+<main class="corpo">
+
+<section class="secao" id="plantas">
+  <div class="miolo">
+    <p class="kicker">Plantas</p>
+    <h2>Dois pavimentos, tudo no lugar</h2>
+    <p class="sub">No térreo ficam garagem, sala, cozinha integrada, lavanderia e um dormitório. No andar de cima, as três suítes, todas com banheiro, e duas sacadas.</p>
+    <div class="plantas">
+      <figure><button type="button" data-foto="planta-terreo" aria-label="Ampliar planta do térreo"><img src="img/fotos/planta-terreo-p.webp" alt="Planta humanizada do térreo" loading="lazy" width="640" height="1049"></button><figcaption><strong>Térreo</strong> · 167,85 m²</figcaption></figure>
+      <figure><button type="button" data-foto="planta-superior" aria-label="Ampliar planta do pavimento superior"><img src="img/fotos/planta-superior-p.webp" alt="Planta humanizada do pavimento superior" loading="lazy" width="640" height="1200"></button><figcaption><strong>Superior</strong> · 108,17 m²</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="secao claro" id="ficha">
+  <div class="miolo">
+    <p class="kicker">Ficha técnica</p>
+    <h2>O que a casa entrega</h2>
+    <dl class="ficha">
+      <div><dt>Área construída</dt><dd>276,02 m²</dd></div>
+      <div><dt>Terreno</dt><dd>490 m² <small>(14 × 35 m)</small></dd></div>
+      <div><dt>Pavimentos</dt><dd>2 <small>(térreo + superior)</small></dd></div>
+      <div><dt>Suítes</dt><dd>3</dd></div>
+      <div><dt>Sala de estar</dt><dd>35,25 m² <small>pé-direito duplo</small></dd></div>
+      <div><dt>Cozinha e jantar</dt><dd>35,44 m² <small>integradas</small></dd></div>
+      <div><dt>Varanda</dt><dd>17,82 m² <small>com churrasqueira</small></dd></div>
+      <div><dt>Garagem coberta</dt><dd>26,45 m²</dd></div>
+      <div><dt>Piscina</dt><dd>7 × 3,3 m</dd></div>
+      <div><dt>Sacadas</dt><dd>2 <small>(10,28 e 7,51 m²)</small></dd></div>
+      <div><dt>Acabamentos</dt><dd>Pedra, ripado, vidro e laje plana</dd></div>
+      <div><dt>Valor</dt><dd class="consulta">Sob consulta</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="secao" id="galeria">
+  <div class="miolo">
+    <p class="kicker">Fotos do projeto</p>
+    <h2>Como a casa será</h2>
+    <div class="galeria" id="galeria-grade"></div>
+    <p class="nota">Imagens ilustrativas de projeto. Casa em fase de lançamento: acabamentos, móveis e paisagismo podem variar.</p>
+  </div>
+</section>
+
+<section class="secao contato" id="contato">
+  <div class="miolo estreito">
+    <p class="kicker">Contato</p>
+    <h2>Quer ver a casa de perto?</h2>
+    <p class="sub">Valores, condições e visita ao terreno: tudo sob consulta. Fale direto no WhatsApp.</p>
+    <a class="btn btn-zap btn-grande" href="#contato" data-zap>Chamar no WhatsApp · (54) 98409-6156</a>
+  </div>
+</section>
+
+<footer class="rodape">
+  <p>Sobrado Ipê · modelo ilustrativo. Maquete 3D e imagens meramente ilustrativas; medidas conforme projeto aprovado.</p>
+  <p class="credito">Modelo 3D do carro: <a href="https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589" target="_blank" rel="noopener">“2015 Hyundai Tucson”</a>, de <a href="https://sketchfab.com/razor24" target="_blank" rel="noopener">razor24</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (pintura e vidros alterados).</p>
+</footer>
+</main>
+
+<dialog id="lightbox" aria-label="Foto ampliada"><img alt=""></dialog>
+
+<script type="module" src="js/casa.js"></script>
+<noscript><style>#cena,.fade,.cartao,.carregando{display:none}.percurso{display:none}.hero{background:#2a2018}</style></noscript>
+</body>
+</html>

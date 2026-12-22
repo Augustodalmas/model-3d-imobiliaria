@@ -1,0 +1,31 @@
+# Sobe para o Git: o site (index.html, css, js, img), os scripts, a cena do Blender (blender/*.py, cameras.json),
+# os modelos e texturas usados na cena e dados/. Fica de fora o que se refaz, se baixa de novo ou é só local.
+
+# Gerado pelo pipeline (os scripts refazem; o bake leva ~2 h)
+blender/assado/
+blender/preenchido/
+blender/export/
+blender/render/
+*.log
+__pycache__/
+
+# Baixado (npm install em scripts/; árvores do Poly Haven, CC0, com arquivos acima de 100 MB)
+scripts/node_modules/
+scripts/basis-1.50/
+blender/modelos/poly_haven/
+
+# Experimentos e backups locais
+_backup-*/
+blender/modelos/_antigos/
+blender/modelos/_teste_trellis2/
+
+# Arquivos do cliente (originais das plantas e das fotos; as fotos do site estão em img/fotos)
+Prancha *.pdf
+WhatsApp Image *.jpeg
+
+# Vercel (criado pelo "vercel" na primeira publicação)
+.vercel/
+
+# Para deixar ainda mais leve (~100 MB, só o site e o código), descomente:
+# blender/modelos/
+# blender/texturas/

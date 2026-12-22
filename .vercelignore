@@ -1,0 +1,7 @@
+# Vercel: sobe só o site (index.html, css, js, img; ~95 MB).
+# Todo o resto fica de fora: blender/ (1,8 GB), scripts/, dados/, _backup-*, PDFs, fotos do WhatsApp, CLAUDE.md.
+/*
+!/index.html
+!/css
+!/js
+!/img
