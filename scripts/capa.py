@@ -1,4 +1,4 @@
-"""Gera img/3d/capa.webp (tela larga) e capa-m.webp (celular): o primeiro quadro do 3D, para abrir sem espera.
+"""Gera img/capa/capa.webp (tela larga) e capa-m.webp (celular): o primeiro quadro do 3D, para abrir sem espera.
 Rode com o site servido em http://localhost:5182 (python -m http.server 5182):
     C:/Python311/python.exe scripts/capa.py
 """
@@ -17,12 +17,13 @@ with sync_playwright() as p:
         pg = nav.new_page(**opc)
         pg.add_init_script("""HTMLCanvasElement.prototype.getContext = (o => function (t, a) {
             return o.call(this, t, t.startsWith('webgl') ? { ...a, preserveDrawingBuffer: true } : a); })(HTMLCanvasElement.prototype.getContext);""")
-        pg.goto('http://localhost:5182/?capa', wait_until='load')
+        pg.goto('http://localhost:5182/', wait_until='load')
         pg.wait_for_function("document.querySelector('#carregando').classList.contains('fim')", timeout=180000)
-        pg.wait_for_timeout(400)
-        url = pg.evaluate("document.querySelector('#cena').toDataURL('image/png')")
+        url = pg.evaluate("""() => { const T = document.querySelector('#tour').contentWindow.TOUR;
+            T.gl.setAnimationLoop(null); T.ORB.az = 0.42; T.ORB.mao = 1e12; T.passoCam(0); T.corta(); T.desenhar(0); T.corta(); T.desenhar(0);
+            return T.gl.domElement.toDataURL('image/png'); }""")
         im = Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB')
-        im.save(os.path.join(RAIZ, 'img', '3d', nome + '.webp'), quality=82, method=6)
-        print(nome, im.size, os.path.getsize(os.path.join(RAIZ, 'img', '3d', nome + '.webp')) // 1024, 'KB', flush=True)
+        im.save(os.path.join(RAIZ, 'img', 'capa', nome + '.webp'), quality=82, method=6)
+        print(nome, im.size, os.path.getsize(os.path.join(RAIZ, 'img', 'capa', nome + '.webp')) // 1024, 'KB', flush=True)
         pg.close()
     nav.close()

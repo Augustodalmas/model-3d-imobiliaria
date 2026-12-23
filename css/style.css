@@ -13,15 +13,18 @@ a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ipe); outline-offset: 3px; }
 
-#cena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: #e9c79f; touch-action: pan-y; }
+/* o tour (iframe) fica atrás de tudo; "Andar pela casa" traz ele para a frente, em tela cheia */
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; display: block; border: 0; z-index: 0; background: #e9c79f; }
+body.no-tour .tour { z-index: 50; }
+html:has(body.no-tour) { overflow: hidden; }
+#cena { position: fixed; inset: 0; z-index: 0; touch-action: pan-y; cursor: grab; }
+.arrastando #cena { cursor: grabbing; }
 /* abertura: a capa é o primeiro quadro do 3D; some quando o 3D assume. No percurso, a foto da parada segura até lá */
-.capa { position: fixed; inset: 0; z-index: 0; background: #e9c79f url(../img/3d/capa.webp) center / cover no-repeat; transition: opacity .9s ease; pointer-events: none; }
-@media (max-aspect-ratio: 1/1) { .capa { background-image: url(../img/3d/capa-m.webp); } }
+.capa { position: fixed; inset: 0; z-index: 0; background: #e9c79f url(../img/capa/capa.webp) center / cover no-repeat; transition: opacity .9s ease; pointer-events: none; }
+@media (max-aspect-ratio: 1/1) { .capa { background-image: url(../img/capa/capa-m.webp); } }
 .capa.fim { opacity: 0; }
 .foto-parada { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .foto-parada.on { opacity: 1; }
-.fade { position: fixed; inset: 0; z-index: 3; background: #20170f; opacity: 0; pointer-events: none; transition: opacity .38s ease; }
-.fade.on { opacity: 1; }
 
 /* ---------- topo ---------- */
 .topo { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px clamp(16px, 4vw, 44px); color: #fff; transition: background .3s, color .3s, box-shadow .3s; }
@@ -36,9 +39,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid transparent; font-weight: 600; font-size: .95rem; text-decoration: none; transition: transform .2s, background .2s, border-color .2s, color .2s; white-space: nowrap; }
 .btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: .55; cursor: default; transform: none; }
 .btn-primario { background: var(--ipe); color: #2a1c08; }
 .btn-primario:hover { background: #e3a93b; }
-.btn-fantasma { border-color: rgba(255, 255, 255, .65); color: #fff; }
+.btn-fantasma { background: transparent; border-color: rgba(255, 255, 255, .65); color: #fff; }
 .btn-fantasma:hover { background: rgba(255, 255, 255, .14); }
 .btn-zap { background: var(--zap); color: #fff; }
 .btn-zap:hover { background: var(--zap-2); }
@@ -91,6 +95,7 @@ body.no-percurso .cartao { opacity: 1; transform: none; pointer-events: auto; }
 .pontos button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: var(--linha); transition: background .2s, transform .2s; }
 .pontos button.on { background: var(--ipe); transform: scale(1.5); }
 .cartao-dica { margin-top: 10px; font-size: .74rem; color: var(--tinta-2); opacity: .8; text-align: center; }
+.cartao-andar { width: 100%; margin-top: 14px; }
 .cartao-ocultar { display: none; }
 
 /* ---------- conteúdo ---------- */
@@ -150,8 +155,10 @@ dialog img { max-width: 96vw; max-height: 92vh; width: auto; height: auto; borde
   .cartao p#c-texto { font-size: .84rem; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .cartao-fotos { margin-top: 10px; }
   .cartao-fotos button { aspect-ratio: 16 / 9; }
+  .cartao-fotos button:only-child { aspect-ratio: 3 / 1; }
   .cartao-fotos button:nth-child(n+3) { display: none; }
   .cartao-dica { display: none; }
+  .cartao-andar { margin-top: 10px; padding: 10px 16px; }
   .pontos button { width: 7px; height: 7px; }
   /* legenda recolhida: uma barra com passo, nome do ambiente e setas, para ver o cômodo inteiro */
   .cartao-area { margin-left: auto; }
@@ -165,7 +172,7 @@ dialog img { max-width: 96vw; max-height: 92vh; width: auto; height: auto; borde
   .cartao.recolhido .cartao-nav > button { width: 36px; height: 36px; }
   .cartao.recolhido .cartao-ocultar { order: 4; padding: 6px 6px; font-size: 0; }
   .cartao.recolhido .cartao-ocultar::after { transform: translateY(2px) rotate(-135deg); }
-  .cartao.recolhido .cartao-area, .cartao.recolhido #c-texto, .cartao.recolhido .cartao-fotos, .cartao.recolhido .pontos { display: none; }
+  .cartao.recolhido .cartao-area, .cartao.recolhido #c-texto, .cartao.recolhido .cartao-fotos, .cartao.recolhido .cartao-andar, .cartao.recolhido .pontos { display: none; }
   .plantas { grid-template-columns: 1fr 1fr; }
   .btn-grande { white-space: normal; text-align: center; padding: 15px 22px; }
   html, body { overflow-x: clip; }

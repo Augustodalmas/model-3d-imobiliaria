@@ -6,6 +6,10 @@ rolando a página, percorre 13 paradas, da rua às suítes. Cada parada traz uma
 A luz não é calculada no navegador. Ela é gravada no Blender (Cycles) e o site mostra as texturas já iluminadas
 ("bake"), por isso o tour parece um render mesmo em computadores simples.
 
+> **Branch `v2`:** mesma página, com outro tour 3D (pasta `tour/`, conduzida por `js/pagina.js`). A casa gira na abertura,
+> a rolagem percorre 16 ambientes e "Andar pela casa" abre o tour completo. O que este arquivo diz sobre `js/casa.js`,
+> `img/3d/` e o Blender vale para a versão 1 (`main`).
+
 ## Rodar no computador
 
 ```
@@ -32,6 +36,7 @@ antigos.
 | `blender/modelos/`, `blender/texturas/` | Móveis 3D e texturas usados na cena |
 | `scripts/` | Pipeline: preencher texturas, otimizar, medir vistas, gerar capas |
 | `dados/` | Paredes extraídas da planta aprovada |
+| `passeio/` | Passeio livre pela casa, só no branch `teste-passeio` (veja abaixo) |
 
 ## Como o 3D é feito
 
@@ -47,6 +52,21 @@ antigos.
    `scripts/capa.py` gera a imagem de abertura.
 
 Os detalhes de cada passo, as coordenadas e as armadilhas estão no `CLAUDE.md`.
+
+## Passeio livre (branch `teste-passeio`)
+
+Cópia exata do artifact "Tour 3D da casa" do Claude (`https://claude.ai/artifact/EPGJJQhRrpEDRG1EKd8KSR`), exportado em
+ZIP em 2026-12-23. Abre em http://localhost:5182/passeio/, separado do site.
+
+- **O que faz:** a pessoa anda pela casa com as setas ou W A S D, com a alavanca na tela do celular ou clicando no chão.
+  As portas abrem quando ela chega perto. Há uma visita guiada por 16 cômodos e uma planta por andar para escolher o
+  cômodo.
+- **Arquivos:** `index.html`, `tour.js`, `tour.json` (cômodos, roteiro, planta e mapa de onde dá para andar), `casa.glb`
+  (a casa, 7,9 MB), `luz.webp` (a luz gravada) e `capa.jpg`. O three.js 0.186.1 e a fonte Figtree vêm de CDN.
+- **Origem da casa:** a mesma estrutura do modelo CAD (níveis 0,90 e 4,05; x vai de 0 a 9,9 e y = 0 na frente). Não é a
+  cena do `blender/`, então o bake deste projeto não muda o passeio.
+- **Para publicar junto com o site:** acrescente `!/passeio` ao `.vercelignore`. Com ele, o deploy passa de 95 para
+  cerca de 104 MB, acima dos 100 MB do plano Hobby.
 
 ## Qualidade e desempenho
 

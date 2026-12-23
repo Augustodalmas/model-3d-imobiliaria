@@ -3,6 +3,18 @@
 Landing de venda de um sobrado de 276 m² (cliente Daniel Barros), com tour 3D em three.js.
 A luz é gravada no Blender (Cycles) e o site só mostra as texturas assadas. Responder sempre em pt-BR.
 
+## Branch `v2`: a página com o tour novo
+
+- **O que muda:** a página é a mesma, mas o 3D é o tour da pasta `tour/`, num iframe fixo atrás do conteúdo.
+  `js/casa.js`, `img/3d/` e o pipeline do Blender, descritos abaixo, são da versão 1: a página da `v2` não os usa.
+- **`js/pagina.js`:** rolagem, cartão, galeria e WhatsApp. As paradas são o roteiro do tour; nome, área e texto vêm de `tour/tour.json`.
+- **`tour/`:** cópia de `Tour 3D da casa/` (o original, que não se altera) com um modo "dentro do site" no `tour.js` (`SITE`, `noSite`).
+  - `TOUR.site` conduz a câmera: `orbita`, `parada`, `arrasta`, `para`, `entra` e `sai`. O tour avisa a página pelo evento `tour`.
+  - `casa.glb` foi extraído do `casa.json` original; `casa.bin` é ele em gzip, o que o navegador baixa (6,8 MB).
+- **Capas:** `scripts/capa.py` grava `img/capa/`. Refazer se a vista da abertura (`poseOrb`) mudar.
+- **Vercel:** o `.vercelignore` libera `tour/` e deixa fora `img/3d/` e `js/casa.js`.
+- **Teste:** o `http.server` recusa conexões se vários navegadores abrirem a página no mesmo instante.
+
 ## Regras do projeto
 
 - **Paredes, escada e aberturas** seguem a planta aprovada (`Prancha 0*.pdf`, `dados/paredes.json`).
@@ -50,6 +62,14 @@ A luz é gravada no Blender (Cycles) e o site só mostra as texturas assadas. Re
      Rode de novo ao mudar uma câmera de parada ou a divisão das partes.
 6. **Capas:** com o servidor no ar, `scripts/capa.py` gera `img/3d/capa.webp` e `capa-m.webp`, o primeiro quadro que abre sem espera.
    Refazer as capas sempre que algo visível na abertura mudar.
+
+**Passeio livre (só no branch `teste-passeio`):**
+- **O que é:** a pasta `passeio/` é uma cópia exata do artifact "Tour 3D da casa" (`https://claude.ai/artifact/EPGJJQhRrpEDRG1EKd8KSR`, slug `6c6297ea-4d26-44e9-9ab9-ed4c2e31fd22`).
+  Foi exportada pelo menu do artifact (⋯ → Exportar → ZIP), porque a ferramenta de artifacts não baixa arquivos acima de 4 MB e o `casa.glb` tem 7,9 MB.
+- **Funcionamento:** é independente do site e do pipeline, com `casa.glb` e `luz.webp` próprios. Abre em http://localhost:5182/passeio/.
+  `window.TOUR` expõe `poe`, `porId`, `iniciaGuia` e o resto, para testar.
+- **Origem da casa:** é a estrutura do CAD, que o usuário recusou para o site em 2026-12-22. As coordenadas são as do CAD, já em metros: x da planta = x + 2,05 e y da planta = 30,1 − y.
+- **Vercel:** o `.vercelignore` ainda não libera `passeio/`. Com ele, o deploy passa dos 100 MB do plano Hobby.
 
 ## Coordenadas
 
