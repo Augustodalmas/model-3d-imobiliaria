@@ -1,12 +1,12 @@
 /*
  * Sobrado Ipê (v2): a página conduz o tour 3D da pasta tour/, que roda num iframe fixo atrás do conteúdo.
- *  - abertura: a casa gira vista de fora; arrastar gira à mão;
+ *  - abertura: foto fixa do imóvel; o 3D carrega por trás, sem aparecer;
  *  - percurso: a rolagem leva a câmera de um ambiente ao outro (andando, quando é perto); arrastar olha ao redor;
  *  - "Andar pela casa": o tour vem para a frente, em tela cheia, com todos os controles dele.
  * O tour avisa a página pelo evento "tour" (progresso, pronto, erro, fecha) e é conduzido por TOUR.site (tour/tour.js).
  */
 const $ = s => document.querySelector(s);
-const cena = $('#cena'), topo = $('#topo'), capa = $('#capa'), fotoParada = $('#foto-parada'), quadro = $('#tour');
+const cena = $('#cena'), topo = $('#topo'), capa = $('#capa'), fotoParada = $('#foto-parada'), quadro = $('#tour'), carregando = $('#carregando');
 const percurso = $('#percurso'), corpo = $('.corpo');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ZAP = '5554984096156';
@@ -37,17 +37,23 @@ const { ambientes } = await fetch('tour/tour.json').then(r => r.json()).catch(()
 for (const p of PARADAS) { const a = ambientes.find(a => a.id === p.id); Object.assign(p, { titulo: a?.nome ?? '', area: a?.area ?? '', texto: a?.texto ?? '' }); }
 
 // ---------- O tour ----------
-let tour = null, modo = 'orbita', idx = 0, noTour = false;       // tour: TOUR.site, quando a casa termina de carregar
-function conduzir(ja) { if (modo === 'orbita') tour.orbita(ja); else tour.parada(PARADAS[idx].id, ja); }
-function pausar() { tour?.para(!noTour && corpo.getBoundingClientRect().top <= 0); }   // o conteúdo cobriu a cena: não desenha
+let tour = null, modo = 'hero', idx = 0, noTour = false, querAndar = false, descanso;   // tour: TOUR.site, quando a casa termina de carregar
+function conduzir(ja) {
+  clearTimeout(descanso);
+  if (modo === 'parada') tour.parada(PARADAS[idx].id, ja);
+  else descanso = setTimeout(() => { tour.orbita(); pausar(); }, 1000);   // com a foto já por cima, a câmera volta para fora da casa
+}
+function pausar() {                                              // a foto ou o conteúdo cobre a cena: não desenha
+  tour?.para(!noTour && (modo === 'hero' || corpo.getBoundingClientRect().top <= 0));
+}
 function pronto() {
   if (tour) return;
   tour = quadro.contentWindow.TOUR.site;
-  $('#carregando').classList.add('fim');
-  document.querySelectorAll('[data-andar]').forEach(b => { b.disabled = false; });
+  carregando.classList.add('fim');
   if (modo === 'parada') conduzir(true);
   pausar();
-  setTimeout(() => { capa.classList.add('fim'); verFoto(); }, modo === 'parada' ? 400 : 100);   // depois do primeiro quadro
+  setTimeout(verFoto, modo === 'parada' ? 400 : 0);              // depois do primeiro quadro
+  if (querAndar) abrirTour();
 }
 addEventListener('tour', ({ detail: { tipo, v } }) => {
   if (tipo === 'progresso') $('#barra').style.width = Math.min(100, v * 100) + '%';
@@ -57,7 +63,9 @@ addEventListener('tour', ({ detail: { tipo, v } }) => {
 });
 if (quadro.contentWindow.TOUR) pronto();                        // carregou antes desta página
 
-function verFoto() {                                             // o 3D ainda não chegou: a foto do ambiente segura a tela
+function verFoto() {                                             // abertura: a foto do imóvel. No percurso, se não chegou, a foto do ambiente
+  capa.classList.toggle('fim', modo === 'parada' && !!tour);
+  carregando.classList.toggle('escondido', modo === 'hero' && !querAndar);   // na abertura o 3D carrega sem avisar
   const foto = PARADAS[idx].fotos[0], falta = modo === 'parada' && !tour && !!foto;
   const src = `img/fotos/${foto}.webp`;
   if (falta && fotoParada.getAttribute('src') !== src) fotoParada.src = src;
@@ -65,6 +73,8 @@ function verFoto() {                                             // o 3D ainda n
 }
 
 function abrirTour() {
+  if (!tour) { querAndar = true; verFoto(); return; }            // ainda carregando: abre assim que chegar
+  querAndar = false; clearTimeout(descanso);
   noTour = true; document.body.classList.add('no-tour');
   for (const e of document.body.children) e.inert = e !== quadro;
   quadro.focus(); pausar(); tour.entra();
@@ -80,10 +90,9 @@ document.querySelectorAll('[data-andar]').forEach(b => b.addEventListener('click
 // ---------- Arrastar a cena ----------
 let arrastando = false, x0 = 0, y0 = 0;
 cena.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || !tour) return;
+  if (e.button !== 0 || !tour || modo === 'hero') return;
   arrastando = true; x0 = e.clientX; y0 = e.clientY; cena.setPointerCapture(e.pointerId);
   document.body.classList.add('arrastando');
-  $('#dica').classList.add('some');
 });
 cena.addEventListener('pointermove', e => {
   if (!arrastando) return;
@@ -113,14 +122,14 @@ function aoRolar() {
   const vh = innerHeight, r = percurso.getBoundingClientRect();
   document.body.classList.toggle('no-percurso', r.top < vh * 0.55 && r.bottom > vh * 0.45);
   topo.classList.toggle('solido', corpo.getBoundingClientRect().top < 60);
-  pausar();
-  const novoModo = r.top > vh * 0.55 ? 'orbita' : 'parada';
+  const novoModo = r.top > vh * 0.55 ? 'hero' : 'parada';
   const novoIdx = Math.max(0, Math.min(N - 1, Math.floor((vh * 0.5 - r.top) / (MARCO * vh))));
-  if (novoModo === modo && (novoModo === 'orbita' || novoIdx === idx)) return;
+  if (novoModo === modo && (modo === 'hero' || novoIdx === idx)) { if (modo === 'parada') pausar(); return; }
   modo = novoModo;
   if (modo === 'parada') { idx = novoIdx; mostrarParada(idx); }
   verFoto();
   if (tour) conduzir();
+  if (modo === 'parada') pausar();
 }
 addEventListener('scroll', aoRolar, { passive: true });
 
@@ -160,3 +169,4 @@ $('#galeria-grade').innerHTML = GALERIA.map((f, i) =>
   `<button type="button" class="${i % 7 === 0 ? 'larga' : ''}" data-foto="${f}" aria-label="Ampliar: ${LEGENDA[f]}"><img src="img/fotos/${f}-p.webp" alt="${LEGENDA[f]}" loading="lazy"></button>`).join('');
 document.querySelectorAll('[data-zap]').forEach(a => { a.href = `https://wa.me/${ZAP}?text=${encodeURIComponent(ZAP_TEXTO)}`; a.target = '_blank'; a.rel = 'noopener'; });
 aoRolar();
+verFoto();

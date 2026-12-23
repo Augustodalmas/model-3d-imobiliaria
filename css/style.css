@@ -19,9 +19,9 @@ body.no-tour .tour { z-index: 50; }
 html:has(body.no-tour) { overflow: hidden; }
 #cena { position: fixed; inset: 0; z-index: 0; touch-action: pan-y; cursor: grab; }
 .arrastando #cena { cursor: grabbing; }
-/* abertura: a capa é o primeiro quadro do 3D; some quando o 3D assume. No percurso, a foto da parada segura até lá */
-.capa { position: fixed; inset: 0; z-index: 0; background: #e9c79f url(../img/capa/capa.webp) center / cover no-repeat; transition: opacity .9s ease; pointer-events: none; }
-@media (max-aspect-ratio: 1/1) { .capa { background-image: url(../img/capa/capa-m.webp); } }
+/* abertura: foto fixa do imóvel; some no percurso, quando o 3D já chegou (senão, a foto da parada segura até lá) */
+.capa { position: fixed; inset: 0; z-index: 0; background: var(--tinta) url(../img/fotos/fundos-piscina.webp) 50% 60% / cover no-repeat; transition: opacity .9s ease; pointer-events: none; }
+.capa::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30, 20, 12, .72), rgba(30, 20, 12, .42) 38%, transparent 66%); }
 .capa.fim { opacity: 0; }
 .foto-parada { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .foto-parada.on { opacity: 1; }
@@ -39,7 +39,6 @@ html:has(body.no-tour) { overflow: hidden; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid transparent; font-weight: 600; font-size: .95rem; text-decoration: none; transition: transform .2s, background .2s, border-color .2s, color .2s; white-space: nowrap; }
 .btn:hover { transform: translateY(-2px); }
-.btn:disabled { opacity: .55; cursor: default; transform: none; }
 .btn-primario { background: var(--ipe); color: #2a1c08; }
 .btn-primario:hover { background: #e3a93b; }
 .btn-fantasma { background: transparent; border-color: rgba(255, 255, 255, .65); color: #fff; }
@@ -60,13 +59,9 @@ html:has(body.no-tour) { overflow: hidden; }
 .numeros { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px clamp(18px, 3vw, 40px); margin-top: 34px; }
 .numeros strong { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1; }
 .numeros span { font-size: .8rem; opacity: .85; }
-.dica { position: absolute; right: clamp(18px, 5vw, 64px); bottom: clamp(34px, 8vh, 72px); display: flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 600; background: rgba(30, 20, 12, .5); backdrop-filter: blur(8px); padding: 9px 16px; border-radius: 999px; pointer-events: none; transition: opacity .6s; }
-.dica.some { opacity: 0; }
-.dica-icone { width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; border-right-color: transparent; animation: giro 2.4s linear infinite; }
-@keyframes giro { to { transform: rotate(360deg); } }
 
 .carregando { position: fixed; right: 18px; bottom: 18px; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(32, 23, 15, .55); backdrop-filter: blur(6px); color: #fff; font-size: .78rem; font-weight: 500; transition: opacity .6s; pointer-events: none; }
-.carregando.fim { opacity: 0; }
+.carregando.fim, .carregando.escondido { opacity: 0; }
 .barra { width: 70px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .barra i { display: block; height: 100%; width: 0; background: var(--ipe); transition: width .3s; }
 
@@ -145,7 +140,7 @@ dialog img { max-width: 96vw; max-height: 92vh; width: auto; height: auto; borde
   .topo nav { display: none; }
   .topo .btn { padding: 9px 16px; font-size: .85rem; }
   .hero { align-items: flex-end; }
-  .dica { display: none; }
+  .carregando { top: 70px; bottom: auto; }                       /* embaixo fica o cartão */
   .numeros { margin-top: 20px; gap: 6px 18px; flex-wrap: nowrap; }
   .numeros li:nth-child(4) { display: none; }
   .hero-acoes { margin-top: 20px; }
@@ -179,4 +174,39 @@ dialog img { max-width: 96vw; max-height: 92vh; width: auto; height: auto; borde
   .galeria button, .galeria button.larga { grid-column: span 6; aspect-ratio: 4 / 3; }
   .galeria button.larga { grid-column: span 12; aspect-ratio: 16 / 9; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .dica-icone { animation: none; } }
+/* tela em pé (celular e tablet): foto em cima, texto embaixo */
+@media (orientation: portrait) {
+  .capa { background-size: auto 50svh; background-position: 72% 0; }
+  .capa::after { background: linear-gradient(transparent 26svh, var(--tinta) 50svh); }
+  .hero::before { display: none; }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .capa { background-size: auto 64svh; }
+  .capa::after { background: linear-gradient(transparent 38svh, var(--tinta) 64svh); }
+}
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 740px) {   /* celular pequeno: texto compacto, para não cobrir a foto */
+  .capa { background-size: auto 46svh; }
+  .capa::after { background: linear-gradient(transparent 20svh, var(--tinta) 45svh); }
+  .hero { padding-bottom: 20px; }
+  .hero h1 { font-size: 2.1rem; }
+  .hero .kicker { margin-bottom: 8px; }
+  .hero .lead { margin-top: 8px; font-size: .86rem; }
+  .hero-acoes { gap: 8px; margin-top: 14px; }
+  .hero-acoes .btn { padding: 11px 14px; font-size: .84rem; }
+  .numeros { margin-top: 14px; }
+  .numeros strong { font-size: 1.5rem; }
+}
+/* celular deitado: abertura e cartão compactos */
+@media (orientation: landscape) and (max-height: 480px) {
+  .hero { padding-bottom: 18px; }
+  .hero h1 { font-size: 2rem; }
+  .hero .kicker { margin-bottom: 6px; }
+  .hero .lead { margin-top: 8px; font-size: .88rem; max-width: 400px; }
+  .hero-acoes { margin-top: 14px; }
+  .hero-acoes .btn { padding: 9px 16px; font-size: .85rem; }
+  .numeros { margin-top: 12px; }
+  .numeros strong { font-size: 1.4rem; }
+  .cartao { left: 8px; right: auto; width: 290px; }
+  .cartao-fotos { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
