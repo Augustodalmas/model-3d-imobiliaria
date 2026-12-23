@@ -1,7 +1,11 @@
-# Vercel: sobe só o site (index.html, css, js, img; ~95 MB).
+# Vercel: sobe só o site (index.html, css, js, img, tour; ~25 MB).
 # Todo o resto fica de fora: blender/ (1,8 GB), scripts/, dados/, _backup-*, PDFs, fotos do WhatsApp, CLAUDE.md.
 /*
 !/index.html
 !/css
 !/js
 !/img
+!/tour
+# 3D da versão 1 (js/casa.js), que esta página não usa mais
+/img/3d
+/js/casa.js

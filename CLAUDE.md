@@ -3,6 +3,18 @@
 Landing de venda de um sobrado de 276 m² (cliente Daniel Barros), com tour 3D em three.js.
 A luz é gravada no Blender (Cycles) e o site só mostra as texturas assadas. Responder sempre em pt-BR.
 
+## Branch `v2`: a página com o tour novo
+
+- **O que muda:** a página é a mesma, mas o 3D é o tour da pasta `tour/`, num iframe fixo atrás do conteúdo.
+  `js/casa.js`, `img/3d/` e o pipeline do Blender, descritos abaixo, são da versão 1: a página da `v2` não os usa.
+- **`js/pagina.js`:** rolagem, cartão, galeria e WhatsApp. As paradas são o roteiro do tour; nome, área e texto vêm de `tour/tour.json`.
+- **`tour/`:** cópia de `Tour 3D da casa/` (o original, que não se altera) com um modo "dentro do site" no `tour.js` (`SITE`, `noSite`).
+  - `TOUR.site` conduz a câmera: `orbita`, `parada`, `arrasta`, `para`, `entra` e `sai`. O tour avisa a página pelo evento `tour`.
+  - `casa.glb` foi extraído do `casa.json` original; `casa.bin` é ele em gzip, o que o navegador baixa (6,8 MB).
+- **Capas:** `scripts/capa.py` grava `img/capa/`. Refazer se a vista da abertura (`poseOrb`) mudar.
+- **Vercel:** o `.vercelignore` libera `tour/` e deixa fora `img/3d/` e `js/casa.js`.
+- **Teste:** o `http.server` recusa conexões se vários navegadores abrirem a página no mesmo instante.
+
 ## Regras do projeto
 
 - **Paredes, escada e aberturas** seguem a planta aprovada (`Prancha 0*.pdf`, `dados/paredes.json`).

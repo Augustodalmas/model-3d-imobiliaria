@@ -4,33 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sobrado de 276 m² com 3 suítes e piscina — Conheça por dentro em 3D</title>
-<meta name="description" content="Sobrado de 276 m² com três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela garagem e percorra a casa inteira em 3D antes de decidir.">
+<meta name="description" content="Sobrado de 276 m² com três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela porta da frente e percorra a casa inteira em 3D antes de decidir.">
 <meta name="theme-color" content="#2a2018">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="css/style.css">
-<link rel="preload" as="image" href="img/3d/capa.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="preload" as="image" href="img/3d/capa-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.184.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.184.0/examples/jsm/",
-    "three/examples/jsm/": "https://unpkg.com/three@0.184.0/examples/jsm/",
-    "n8ao": "https://unpkg.com/n8ao@2.1.2/dist/N8AO.js",
-    "postprocessing": "https://unpkg.com/postprocessing@6.39.6/build/index.js"
-  }
-}
-</script>
+<link rel="preload" as="image" href="img/capa/capa.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="img/capa/capa-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
 </head>
 <body>
 
-<canvas id="cena" aria-hidden="true"></canvas>
+<!-- o 3D (tour/) fica fixo atrás da página; #cena recebe o arrastar e js/pagina.js conduz a câmera -->
+<iframe class="tour" id="tour" src="tour/index.html" title="Tour 3D da casa" allow="fullscreen; xr-spatial-tracking" inert></iframe>
+<div id="cena" aria-hidden="true"></div>
 <div class="capa" id="capa" aria-hidden="true"></div>
 <img class="foto-parada" id="foto-parada" alt="" aria-hidden="true">
-<div class="fade" id="fade" aria-hidden="true"></div>
 
 <header class="topo" id="topo">
   <a class="marca" href="#inicio" aria-label="Início"><span class="marca-sinal"></span>Sobrado Ipê</a>
@@ -48,9 +38,10 @@
   <div class="hero-texto">
     <p class="kicker">Sobrado · lançamento</p>
     <h1>Do jardim à suíte,<br>sem sair do sofá.</h1>
-    <p class="lead">276 m² em dois pavimentos, três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela garagem e percorra a casa inteira em 3D.</p>
+    <p class="lead">276 m² em dois pavimentos, três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela porta da frente e percorra a casa inteira em 3D.</p>
     <div class="hero-acoes">
       <a class="btn btn-primario" href="#percurso">Fazer o percurso</a>
+      <button type="button" class="btn btn-fantasma" data-andar disabled>Andar pela casa</button>
       <a class="btn btn-fantasma" href="#contato" data-zap>Valores sob consulta</a>
     </div>
     <ul class="numeros" aria-label="Resumo">
@@ -64,14 +55,14 @@
   <div class="carregando" id="carregando" role="status"><span class="barra"><i id="barra"></i></span><span id="carregando-txt">Carregando o 3D</span></div>
 </section>
 
-<!-- 2. Percurso: a câmera entra pela garagem e sobe até as suítes -->
+<!-- 2. Percurso: a câmera entra pela porta da frente e caminha até as suítes -->
 <section class="percurso" id="percurso" aria-label="Percurso pela casa">
   <div class="marcos" id="marcos"></div>
 </section>
 
 <aside class="cartao" id="cartao" aria-live="polite">
   <div class="cartao-topo">
-    <span class="cartao-passo" id="c-passo">01 / 13</span>
+    <span class="cartao-passo" id="c-passo">01 / 16</span>
     <span class="cartao-area" id="c-area"></span>
     <button type="button" class="cartao-ocultar" id="c-ocultar" aria-expanded="true" aria-label="Ocultar legenda">Ocultar</button>
   </div>
@@ -83,6 +74,7 @@
     <div class="pontos" id="pontos"></div>
     <button type="button" id="prox" aria-label="Próxima parada">→</button>
   </div>
+  <button type="button" class="btn btn-primario cartao-andar" data-andar disabled>Andar livremente daqui</button>
   <p class="cartao-dica" id="c-dica">Arraste na cena para olhar ao redor</p>
 </aside>
 
@@ -147,7 +139,7 @@
 
 <dialog id="lightbox" aria-label="Foto ampliada"><img alt=""></dialog>
 
-<script type="module" src="js/casa.js"></script>
-<noscript><style>#cena,.fade,.cartao,.carregando{display:none}.percurso{display:none}.hero{background:#2a2018}</style></noscript>
+<script type="module" src="js/pagina.js"></script>
+<noscript><style>#cena,.tour,.cartao,.carregando{display:none}.percurso{display:none}.hero{background:#2a2018}</style></noscript>
 </body>
 </html>

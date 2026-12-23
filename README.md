@@ -6,6 +6,10 @@ rolando a página, percorre 13 paradas, da rua às suítes. Cada parada traz uma
 A luz não é calculada no navegador. Ela é gravada no Blender (Cycles) e o site mostra as texturas já iluminadas
 ("bake"), por isso o tour parece um render mesmo em computadores simples.
 
+> **Branch `v2`:** mesma página, com outro tour 3D (pasta `tour/`, conduzida por `js/pagina.js`). A casa gira na abertura,
+> a rolagem percorre 16 ambientes e "Andar pela casa" abre o tour completo. O que este arquivo diz sobre `js/casa.js`,
+> `img/3d/` e o Blender vale para a versão 1 (`main`).
+
 ## Rodar no computador
 
 ```
