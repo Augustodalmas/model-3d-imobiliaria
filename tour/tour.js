@@ -570,33 +570,30 @@ function passoLuz(dt){
   for(const c of CORT)if(c.t!==cortF){c.t+=Math.sign(cortF-c.t)*dt/(reduz?.01:1.6);c.t=Math.max(0,Math.min(1,c.t));if(Math.abs(c.t-cortF)<.001)c.t=cortF;c.u.y=1+(c.f-1)*E_(c.t);if(c.t===cortF)renova=.05}
 }
 
-/* ---------- dentro do site: a casa vista de fora na abertura e as paradas do percurso ---------- */
+/* ---------- dentro do site: a casa vista de fora, de onde a câmera voa até a entrada, e as paradas do percurso ---------- */
 let modo=SITE?'orbita':'livre',voo=null,parado=false,fovB=66; // livre: o visitante anda; orbita: vista de fora; parada: a rolagem da página conduz
-const ORB={az:.42,el:.2,mao:-1e9},lente={f:0,x:0,y:0,n:0};
+const ORB={az:.42,el:.2},lente={f:0,x:0,y:0,n:0};
 const poseOrb=()=>{const r=innerWidth/innerHeight,d=r<1?62:r<1.4?38:34,c=Math.cos(ORB.el);return{x:4.95+Math.sin(ORB.az)*c*d,y:9-Math.cos(ORB.az)*c*d,z:3.5+Math.sin(ORB.el)*d-OLHO,yaw:ORB.az,pitch:-ORB.el,f:38,ox:r>1.25?.23:0,oy:r<.9?.24:0}};
+const subir=()=>modo==='parada'&&innerWidth/innerHeight<.9?.14:0; // celular em pé: a cena sobe, porque o cartão cobre a parte de baixo
 const poseEu=()=>({x:eu.x,y:eu.y,z:eu.zs,yaw:eu.yaw,pitch:eu.pitch,f:lente.f,ox:lente.x,oy:lente.y});
-const poseDe=a=>{const s={...eu};poe(a);const p={...poseEu(),f:fovB,ox:0,oy:0};Object.assign(eu,s);return p};
+const poseDe=a=>{const s={...eu};poe(a);const p={...poseEu(),f:fovB,ox:0,oy:subir()};Object.assign(eu,s);return p};
 function poeLente(f,x,y){const n=modo==='orbita'&&!voo?.5:.06;if(f===lente.f&&x===lente.x&&y===lente.y&&n===lente.n)return;lente.f=f;lente.x=x;lente.y=y;lente.n=n;cam.fov=f;cam.near=n;const w=innerWidth,h=innerHeight;if(x||y)cam.setViewOffset(w,h,-w*x,h*y,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 function passoCam(dt){ // vista de fora e o voo entre ela e a entrada
-  if(modo==='orbita'&&!voo&&!reduz&&performance.now()-ORB.mao>4000)ORB.az+=dt*Math.PI*2/75;
-  let p=voo&&voo.ate||poseOrb();
+  let p=voo?voo.ate:poseOrb();
   if(voo){voo.t+=dt/2.3;const k=E_(Math.min(1,voo.t)),a=voo.de,q={};for(const n in p)q[n]=n==='yaw'?a.yaw+volta(p.yaw-a.yaw)*k:a[n]+(p[n]-a[n])*k;p=q;if(voo.t>=1)voo=null}
   eu.x=p.x;eu.y=p.y;eu.z=eu.zs=p.z;eu.yaw=p.yaw;eu.pitch=p.pitch;poeLente(p.f,p.ox,p.oy);passoPortas(dt)}
 const cancela=()=>{++saltando;$('veu').classList.remove('on')};
 function escurece(f){const n=++saltando;$('veu').classList.add('on');setTimeout(()=>{if(n!==saltando)return;f();setTimeout(()=>$('veu').classList.remove('on'),90)},230)}
 const noSite={
-  orbita(ja){const vai=()=>{modo='orbita';rota=gira=voo=null;corte=true};if(ja)return vai();
-    if(modo==='parada'&&!reduz&&aqui&&(aqui.id==='entrada'||voo)){cancela();const de=poseEu();ORB.az=.42;vai();voo={de,t:0};return}
-    escurece(vai)},
+  orbita(){cancela();modo='orbita';rota=gira=voo=null;corte=true},
   parada(id,ja){const a=porId[id];
-    if(modo==='orbita'&&!ja&&!reduz&&id==='entrada'&&Math.abs(volta(ORB.az))<1.1){cancela();modo='parada';voo={de:poseEu(),ate:poseDe(a),t:0};return}
+    if(modo==='orbita'&&!ja&&!reduz&&id==='entrada'){cancela();modo='parada';voo={de:poseEu(),ate:poseDe(a),t:0};return}
     if(modo==='parada'&&!voo&&!ja&&!reduz){ // perto o bastante: vai andando, e as portas abrem no caminho
       const k=perto(a.pos[0],a.pos[1],a.andar==='S'?4.05:.9);
       if(irPara(k,1,()=>{const[y,p]=olhar(...a.alvo);gira={y,p}})&&rota.len<15){rota.v=Math.max(1.8,Math.min(3.4,rota.len/3));cancela();return}
       rota=null}
     escurece(()=>{modo='parada';voo=null;poe(a);for(const p of PORTAS)p.t=quer(p)?1:0})},
-  arrasta(dx,dy){if(voo)return;if(modo==='orbita'){ORB.mao=performance.now();ORB.az-=dx*.006;ORB.el=Math.max(.07,Math.min(.7,ORB.el+dy*.003))}
-    else if(!rota){const k=cam.fov*Math.PI/180/innerHeight*1.15;gira=null;eu.yaw+=dx*k;eu.pitch=Math.max(-1.2,Math.min(1.2,eu.pitch+dy*k))}},
+  arrasta(dx,dy){if(voo||rota)return;const k=cam.fov*Math.PI/180/innerHeight*1.15;gira=null;eu.yaw+=dx*k;eu.pitch=Math.max(-1.2,Math.min(1.2,eu.pitch+dy*k))},
   para(v){parado=v},
   entra(){const fora=modo==='orbita'||voo;$('hud').hidden=false;tela.focus({preventScroll:true});
     if(fora)escurece(()=>{modo='livre';voo=null;poe(porId.sala);dica()});else{modo='livre';dica()}pegaDia().catch(()=>{})},
@@ -605,7 +602,7 @@ const noSite={
 $('bsite').onclick=()=>avisa('fecha');
 
 /* ---------- tamanho ---------- */
-function ajusta(){if(gl.xr.isPresenting)return;const w=innerWidth,h=innerHeight;gl.setPixelRatio(dpr);gl.setSize(w,h,false);cam.aspect=w/h;fovB=w<h?76:w/h<1.4?66:58;lente.f=0;if(modo==='orbita'){const p=poseOrb();poeLente(p.f,p.ox,p.oy)}else poeLente(fovB,0,0);rtE.setSize(Math.max(4,w*dpr*.6|0),Math.max(4,h*dpr*.6|0));tamPos()}
+function ajusta(){if(gl.xr.isPresenting)return;const w=innerWidth,h=innerHeight;gl.setPixelRatio(dpr);gl.setSize(w,h,false);cam.aspect=w/h;fovB=w<h?76:w/h<1.4?66:58;lente.f=0;if(modo==='orbita'){const p=poseOrb();poeLente(p.f,p.ox,p.oy)}else poeLente(fovB,0,subir());rtE.setSize(Math.max(4,w*dpr*.6|0),Math.max(4,h*dpr*.6|0));tamPos()}
 addEventListener('resize',ajusta);ajusta();
 
 /* ---------- óculos de realidade virtual ---------- */
@@ -624,7 +621,7 @@ function laco(t){
   if((document.hidden||parado)&&!gl.xr.isPresenting)return;const bruto=(t-antes)/1000;antes=t;const dt=Math.min(.05,Math.max(0,bruto));U.uT.value+=dt;mixV=Math.min(1,mixV+dt*2.2);
   const hud=!$('hud').hidden,xr=gl.xr.isPresenting,vivo=hud||SITE;
   if(!vivo&&!xr){if(t-ult<900)return;ult=t}
-  if(xr)passoXR(dt);if(modo==='orbita'||voo)passoCam(dt);else{poeLente(fovB,0,0);passoFrame(dt)}U.uOrb.value+=((modo==='orbita'||voo?1:0)-U.uOrb.value)*(1-Math.exp(-dt*3));passoLuz(dt);
+  if(xr)passoXR(dt);if(modo==='orbita'||voo)passoCam(dt);else{poeLente(fovB,0,subir());passoFrame(dt)}U.uOrb.value+=((modo==='orbita'||voo?1:0)-U.uOrb.value)*(1-Math.exp(-dt*3));passoLuz(dt);
   if(!xr){if(passa&&!dedo&&!rota&&t-tp>90&&hud){tp=t;const q=miraArm(passa[0],passa[1]);tela.classList.toggle('mao',!!q);dizArm(q);const k=q?-1:mira(passa[0],passa[1]);if(k>=0){anel.position.set(cx(k),ALT[k]+.02,-cy(k));anel.visible=true}else anel.visible=false}else if(!passa&&!rota){anel.visible=false;if(!toque)dizArm(null)}}else anel.visible=false;
   desenhar(dt);
   // se o aparelho não acompanha, reduz a definição e depois os efeitos
@@ -635,6 +632,6 @@ $('carga').hidden=true;$('entrar').disabled=$('guiar').disabled=false;
 const abre=f=>{$('capa').classList.add('sai');setTimeout(()=>$('capa').hidden=true,650);$('hud').hidden=false;quadros=soma=0;tela.focus({preventScroll:true});f();setTimeout(()=>pegaDia().catch(()=>{}),2500)};
 $('entrar').onclick=()=>abre(()=>{salta(porId.sala,dica)});
 $('guiar').onclick=()=>abre(()=>iniciaGuia(0));
-window.TOUR={site:noSite,ORB,passoCam,get modo(){return modo},get voo(){return voo},eu,poe,porId,PORTAS,ARM,abreArm,abreTudo,miraArm,passoArm,CORT,irPara,perto,pisar,mover,ALT,NN,cx,cy,get guia(){return guia},get rota(){return rota},passoFrame,passoLuz,desenhar,gl,U,cam,base,caminho,qual,iniciaGuia,sair,passo,aberto:abre,ondeEstou,quer,cena,THREE,hora,acende,APLICA,escolha,pegaDia,get hora_(){return horaAt},pronto(h,l=true){horaAt=h;luzes=l;anim=null;pinta(estado(h,l),estado(h,l),1);renovaCubos();mixV=1;corte=true},corta(){corte=true},fixa(){mixV=1;U.uMix.value=1}};
+window.TOUR={site:noSite,get modo(){return modo},get voo(){return voo},eu,poe,porId,PORTAS,ARM,abreArm,abreTudo,miraArm,passoArm,CORT,irPara,perto,pisar,mover,ALT,NN,cx,cy,get guia(){return guia},get rota(){return rota},passoFrame,passoLuz,desenhar,gl,U,cam,base,caminho,qual,iniciaGuia,sair,passo,aberto:abre,ondeEstou,quer,cena,THREE,hora,acende,APLICA,escolha,pegaDia,get hora_(){return horaAt},pronto(h,l=true){horaAt=h;luzes=l;anim=null;pinta(estado(h,l),estado(h,l),1);renovaCubos();mixV=1;corte=true},corta(){corte=true},fixa(){mixV=1;U.uMix.value=1}};
 gl.setAnimationLoop(laco);avisa('pronto');
 })();

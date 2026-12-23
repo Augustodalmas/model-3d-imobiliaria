@@ -11,8 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="css/style.css">
-<link rel="preload" as="image" href="img/capa/capa.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="preload" as="image" href="img/capa/capa-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="img/fotos/fundos-piscina.webp" fetchpriority="high">
 </head>
 <body>
 
@@ -33,7 +32,7 @@
   <a class="btn btn-zap" href="#contato" data-zap>Falar no WhatsApp</a>
 </header>
 
-<!-- 1. Abertura: a casa gira sozinha, o visitante pode arrastar -->
+<!-- 1. Abertura: foto fixa do imóvel (.capa); o 3D carrega por trás e só aparece no percurso -->
 <section class="hero" id="inicio">
   <div class="hero-texto">
     <p class="kicker">Sobrado · lançamento</p>
@@ -41,7 +40,7 @@
     <p class="lead">276 m² em dois pavimentos, três suítes, sala de pé-direito duplo, varanda e piscina. Entre pela porta da frente e percorra a casa inteira em 3D.</p>
     <div class="hero-acoes">
       <a class="btn btn-primario" href="#percurso">Fazer o percurso</a>
-      <button type="button" class="btn btn-fantasma" data-andar disabled>Andar pela casa</button>
+      <button type="button" class="btn btn-fantasma" data-andar>Andar pela casa</button>
       <a class="btn btn-fantasma" href="#contato" data-zap>Valores sob consulta</a>
     </div>
     <ul class="numeros" aria-label="Resumo">
@@ -51,9 +50,9 @@
       <li><strong>2</strong><span>vagas cobertas</span></li>
     </ul>
   </div>
-  <p class="dica" id="dica"><span class="dica-icone" aria-hidden="true"></span>Arraste para girar a casa</p>
-  <div class="carregando" id="carregando" role="status"><span class="barra"><i id="barra"></i></span><span id="carregando-txt">Carregando o 3D</span></div>
 </section>
+
+<div class="carregando" id="carregando" role="status"><span class="barra"><i id="barra"></i></span><span id="carregando-txt">Carregando o 3D</span></div>
 
 <!-- 2. Percurso: a câmera entra pela porta da frente e caminha até as suítes -->
 <section class="percurso" id="percurso" aria-label="Percurso pela casa">
@@ -74,7 +73,7 @@
     <div class="pontos" id="pontos"></div>
     <button type="button" id="prox" aria-label="Próxima parada">→</button>
   </div>
-  <button type="button" class="btn btn-primario cartao-andar" data-andar disabled>Andar livremente daqui</button>
+  <button type="button" class="btn btn-primario cartao-andar" data-andar>Andar livremente daqui</button>
   <p class="cartao-dica" id="c-dica">Arraste na cena para olhar ao redor</p>
 </aside>
 
@@ -140,6 +139,6 @@
 <dialog id="lightbox" aria-label="Foto ampliada"><img alt=""></dialog>
 
 <script type="module" src="js/pagina.js"></script>
-<noscript><style>#cena,.tour,.cartao,.carregando{display:none}.percurso{display:none}.hero{background:#2a2018}</style></noscript>
+<noscript><style>#cena,.tour,.cartao,.carregando{display:none}.percurso{display:none}</style></noscript>
 </body>
 </html>

@@ -11,7 +11,8 @@ A luz é gravada no Blender (Cycles) e o site só mostra as texturas assadas. Re
 - **`tour/`:** cópia de `Tour 3D da casa/` (o original, que não se altera) com um modo "dentro do site" no `tour.js` (`SITE`, `noSite`).
   - `TOUR.site` conduz a câmera: `orbita`, `parada`, `arrasta`, `para`, `entra` e `sai`. O tour avisa a página pelo evento `tour`.
   - `casa.glb` foi extraído do `casa.json` original; `casa.bin` é ele em gzip, o que o navegador baixa (6,8 MB).
-- **Capas:** `scripts/capa.py` grava `img/capa/`. Refazer se a vista da abertura (`poseOrb`) mudar.
+- **Abertura:** foto fixa (`img/fotos/fundos-piscina.webp`, em `.capa`); o 3D carrega por trás, parado, e só aparece no percurso.
+  Ao rolar, a câmera voa de fora (`poseOrb`) até a entrada. `scripts/capa.py` é só da versão 1.
 - **Vercel:** o `.vercelignore` libera `tour/` e deixa fora `img/3d/` e `js/casa.js`.
 - **Teste:** o `http.server` recusa conexões se vários navegadores abrirem a página no mesmo instante.
 
