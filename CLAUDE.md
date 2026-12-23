@@ -51,6 +51,14 @@ A luz é gravada no Blender (Cycles) e o site só mostra as texturas assadas. Re
 6. **Capas:** com o servidor no ar, `scripts/capa.py` gera `img/3d/capa.webp` e `capa-m.webp`, o primeiro quadro que abre sem espera.
    Refazer as capas sempre que algo visível na abertura mudar.
 
+**Passeio livre (só no branch `teste-passeio`):**
+- **O que é:** a pasta `passeio/` é uma cópia exata do artifact "Tour 3D da casa" (`https://claude.ai/artifact/EPGJJQhRrpEDRG1EKd8KSR`, slug `6c6297ea-4d26-44e9-9ab9-ed4c2e31fd22`).
+  Foi exportada pelo menu do artifact (⋯ → Exportar → ZIP), porque a ferramenta de artifacts não baixa arquivos acima de 4 MB e o `casa.glb` tem 7,9 MB.
+- **Funcionamento:** é independente do site e do pipeline, com `casa.glb` e `luz.webp` próprios. Abre em http://localhost:5182/passeio/.
+  `window.TOUR` expõe `poe`, `porId`, `iniciaGuia` e o resto, para testar.
+- **Origem da casa:** é a estrutura do CAD, que o usuário recusou para o site em 2026-12-22. As coordenadas são as do CAD, já em metros: x da planta = x + 2,05 e y da planta = 30,1 − y.
+- **Vercel:** o `.vercelignore` ainda não libera `passeio/`. Com ele, o deploy passa dos 100 MB do plano Hobby.
+
 ## Coordenadas
 
 - **Planta:** metros do terreno. x vai para a direita (0 a 14); y vai do fundo/piscina (0) à rua (35). z é a altura.
